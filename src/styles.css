@@ -430,3 +430,586 @@ button {
 .error {
   color: var(--danger);
 }
+
+/* ---------- v2: header menu button ---------- */
+.menu-btn {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+  padding: 4px 8px;
+  margin-left: -4px;
+}
+.header-titles {
+  flex: 1;
+  text-align: center;
+}
+
+/* ---------- v2: day card date + actions ---------- */
+.day-name {
+  width: 92px;
+}
+.day-weekday {
+  display: block;
+  font-weight: 700;
+  font-size: 15px;
+}
+.day-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.day-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dot-sep {
+  color: var(--muted);
+}
+.day-card.past {
+  opacity: 0.6;
+}
+.cover-needed {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #8a5a00;
+  background: rgba(232, 163, 61, 0.18);
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+
+/* ---------- v2: menu sheet ---------- */
+.modal-backdrop.left {
+  align-items: stretch;
+  justify-content: flex-start;
+}
+.menu-sheet {
+  background: var(--cream);
+  width: 82%;
+  max-width: 320px;
+  height: 100%;
+  padding: calc(env(safe-area-inset-top) + 20px) 18px 20px;
+  overflow-y: auto;
+  animation: slideInLeft 0.18s ease-out;
+}
+@keyframes slideInLeft {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+.menu-title {
+  margin: 0 0 14px;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 10px;
+  text-align: left;
+}
+.menu-item.current {
+  border-color: var(--green);
+  background: #f0f7f2;
+}
+.menu-icon {
+  font-size: 24px;
+}
+.menu-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.menu-text small {
+  color: var(--muted);
+}
+.menu-item .check {
+  margin-left: auto;
+}
+
+/* ---------- v2: views ---------- */
+.view-intro {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 4px 2px 12px;
+}
+.outlook-week {
+  margin-bottom: 8px;
+}
+
+/* ---------- v2: swap modal groups ---------- */
+.modal.tall {
+  max-height: 90vh;
+}
+.swap-group {
+  margin-bottom: 12px;
+}
+.swap-group-head {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin: 4px 2px 6px;
+}
+
+/* ---------- v2: cover ---------- */
+.request-card.cover {
+  border-left-color: var(--accent);
+}
+.cover-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(232, 163, 61, 0.14);
+  border: 1px solid rgba(232, 163, 61, 0.5);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+.cover-banner span {
+  flex: 1;
+}
+.modal-actions.tight {
+  margin-top: 0;
+  margin-bottom: 10px;
+}
+
+/* ---------- v2: day detail / appointments ---------- */
+.duty-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.duty-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+}
+.duty-name {
+  font-weight: 700;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.appt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.appt-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.appt-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.appt-time {
+  font-weight: 700;
+  color: var(--green);
+}
+.appt-title {
+  font-weight: 600;
+}
+.appt-notes {
+  font-size: 14px;
+}
+.appt-by {
+  font-size: 12px;
+  color: var(--muted);
+}
+.appt-delete {
+  background: none;
+  border: none;
+  color: var(--danger);
+  font-size: 18px;
+  padding: 2px 6px;
+}
+.appt-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #fff;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 6px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.field input,
+.field textarea {
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  background: #fff;
+}
+.field textarea {
+  resize: vertical;
+}
+
+/* ---------- v2: calendar grid ---------- */
+.cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 6px 0 14px;
+}
+.cal-arrow {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  font-size: 22px;
+  line-height: 1;
+}
+.cal-arrow:disabled {
+  opacity: 0.4;
+}
+.cal-month {
+  font-weight: 700;
+  font-size: 18px;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.cal-head {
+  margin-bottom: 4px;
+}
+.cal-dow {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.cal-cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding-top: 4px;
+}
+.cal-cell.out {
+  background: transparent;
+  border-color: transparent;
+}
+.cal-cell.today {
+  border-color: var(--green);
+  box-shadow: 0 0 0 2px rgba(47, 111, 79, 0.18);
+}
+.cal-cell.past {
+  opacity: 0.55;
+}
+.cal-date {
+  font-size: 12px;
+  font-weight: 600;
+}
+.cal-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.cal-dot {
+  position: absolute;
+  bottom: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.cal-legend {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 16px;
+  text-align: center;
+}
+
+/* ---------- v3: outlook "go to date" ---------- */
+.goto-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 4px;
+}
+.goto-bar label {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--muted);
+}
+.goto-bar input {
+  flex: 1;
+  font-family: inherit;
+  font-size: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  color: var(--ink);
+  background: #fff;
+}
+@keyframes flashPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(232, 163, 61, 0);
+  }
+  30% {
+    box-shadow: 0 0 0 3px rgba(232, 163, 61, 0.85);
+  }
+}
+.day-card.flash {
+  animation: flashPulse 1.6s ease-out;
+  border-color: var(--accent);
+}
+
+/* ---------- v3: sticky modal header (swap picker) ---------- */
+.modal-sticky-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--cream);
+  margin: -22px -20px 8px;
+  padding: 14px 16px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.sticky-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sticky-row h2 {
+  margin: 0;
+  font-size: 18px;
+  flex: 1;
+  text-align: center;
+}
+.sticky-row .btn.small {
+  min-width: 84px;
+}
+
+/* ---------- v3: notifications settings ---------- */
+.notif-status {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 4px 0 10px;
+}
+.notif-status.on {
+  color: var(--green);
+  font-weight: 600;
+}
+.notif-note {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+/* ---------- v3.1: upcoming appointments above calendar ---------- */
+.upcoming {
+  margin-bottom: 14px;
+}
+.upcoming .section-title {
+  margin-top: 0;
+}
+.upcoming-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.upcoming-when {
+  font-weight: 700;
+  color: var(--green);
+  font-size: 14px;
+}
+.upcoming-title {
+  font-weight: 600;
+}
+.upcoming-by {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- Shopping list ---------- */
+.shopping-head {
+  font-size: 15px;
+  margin: 20px 2px 8px;
+}
+.shop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.shop-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  width: 100%;
+  text-align: left;
+}
+.shop-row.on {
+  border-left: 4px solid var(--green);
+}
+.shop-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.shop-add {
+  color: var(--green);
+  font-weight: 700;
+  font-size: 14px;
+}
+.shop-remove {
+  background: none;
+  border: none;
+  color: var(--danger);
+  font-size: 18px;
+  padding: 2px 6px;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.step-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--cream);
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--ink);
+}
+.step-qty {
+  min-width: 20px;
+  text-align: center;
+  font-weight: 700;
+}
+.custom-add {
+  display: flex;
+  gap: 8px;
+}
+.custom-add input {
+  flex: 1;
+  font-family: inherit;
+  font-size: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  background: #fff;
+  color: var(--ink);
+}
+.confirm-shop {
+  margin-top: 22px;
+}
+
+/* ---------- Confirmed: handwritten notepad ---------- */
+.notepad {
+  position: relative;
+  background: #fffdf3;
+  background-image: repeating-linear-gradient(
+    #fffdf3 0px,
+    #fffdf3 31px,
+    #cfe3f0 32px
+  );
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  padding: 14px 18px 22px 54px;
+  overflow: hidden;
+}
+.notepad::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 40px;
+  width: 2px;
+  background: #e7a39b;
+}
+.notepad-title,
+.notepad-line,
+.notepad-foot {
+  font-family: 'Caveat', cursive;
+  line-height: 32px;
+  color: #25406b;
+}
+.notepad-title {
+  font-size: 30px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.notepad-line {
+  font-size: 24px;
+}
+.notepad-foot {
+  font-size: 20px;
+  margin-top: 12px;
+  color: #2f6f4f;
+}

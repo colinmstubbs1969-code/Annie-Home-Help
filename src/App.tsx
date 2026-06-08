@@ -1,19 +1,29 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { store, type AppState } from './lib/data'
-import { DAYS } from './lib/types'
-import type { DayKey, Person, PersonId } from './lib/types'
+import type { Person, PersonId } from './lib/types'
 import { photoFor } from './lib/defaults'
-import { UserPicker } from './components/UserPicker'
-import { DayCard } from './components/DayCard'
+import {
+  effectiveCarer,
+  startOfWeekMondayISO,
+  todayISO,
+  weekDatesISO,
+} from './lib/dates'
+import { dayInfo, type DayContext } from './lib/dayinfo'
+import { AppMenu, type View } from './components/AppMenu'
+import { DayList } from './components/DayList'
+import { OutlookView } from './components/OutlookView'
+import { CalendarView } from './components/CalendarView'
+import { DayDetailSheet } from './components/DayDetailSheet'
 import { SwapRequestModal } from './components/SwapRequestModal'
-import { SwapRequestsInbox } from './components/SwapRequestsInbox'
+import { CoverRequestModal } from './components/CoverRequestModal'
+import { RequestsInbox } from './components/RequestsInbox'
+import { ShoppingListView } from './components/ShoppingListView'
+import { UserPicker } from './components/UserPicker'
 import { Settings } from './components/Settings'
 
 const ME_KEY = 'annie-home-help.me'
-
-const TODAY: DayKey = (['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const)[
-  new Date().getDay()
-]
+const OUTLOOK_WEEKS = 13 // ~3 months
+const MONTHS_WINDOW = 3
 
 export default function App() {
   const [state, setState] = useState<AppState | null>(null)
@@ -21,8 +31,12 @@ export default function App() {
   const [me, setMe] = useState<PersonId | null>(
     () => localStorage.getItem(ME_KEY) as PersonId | null,
   )
-  const [swapFromDay, setSwapFromDay] = useState<DayKey | null>(null)
+  const [view, setView] = useState<View>('week')
+  const [menuOpen, setMenuOpen] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
+  const [swapFromDate, setSwapFromDate] = useState<string | null>(null)
+  const [coverDate, setCoverDate] = useState<string | null>(null)
+  const [dayDetailDate, setDayDetailDate] = useState<string | null>(null)
 
   const refresh = useCallback(() => {
     store
@@ -33,8 +47,7 @@ export default function App() {
 
   useEffect(() => {
     refresh()
-    const unsub = store.subscribe(refresh)
-    return unsub
+    return store.subscribe(refresh)
   }, [refresh])
 
   const peopleById = useMemo(() => {
@@ -43,21 +56,37 @@ export default function App() {
     return map
   }, [state])
 
+  const overrideMap = useMemo(() => {
+    const map: Record<string, PersonId> = {}
+    state?.overrides.forEach((o) => (map[o.date] = o.person_id))
+    return map
+  }, [state])
+
+  const todayIso = todayISO()
+  const weekStart = startOfWeekMondayISO(todayIso)
+
   function pickUser(id: PersonId) {
     localStorage.setItem(ME_KEY, id)
     setMe(id)
     setShowSettings(false)
   }
 
-  async function confirmSwap(toDay: DayKey) {
-    if (!state || !me || !swapFromDay) return
+  async function confirmSwap(toDate: string) {
+    if (!state || !me || !swapFromDate) return
     await store.createSwapRequest({
       from_person_id: me,
-      from_day: swapFromDay,
-      to_person_id: state.schedule[toDay],
-      to_day: toDay,
+      from_date: swapFromDate,
+      to_person_id: effectiveCarer(toDate, state.schedule, overrideMap),
+      to_date: toDate,
     })
-    setSwapFromDay(null)
+    setSwapFromDate(null)
+    refresh()
+  }
+
+  async function confirmCover() {
+    if (!me || !coverDate) return
+    await store.createCoverRequest({ date: coverDate, requester_id: me })
+    setCoverDate(null)
     refresh()
   }
 
@@ -69,10 +98,54 @@ export default function App() {
     await store.declineSwap(id)
     refresh()
   }
+  async function coverFor(id: string) {
+    if (!me) return
+    await store.acceptCover(id, me)
+    refresh()
+  }
+  async function cancelCover(id: string) {
+    await store.cancelCover(id)
+    refresh()
+  }
+  async function addEvent(v: { title: string; time: string | null; notes: string | null }) {
+    if (!me || !dayDetailDate) return
+    await store.addEvent({ ...v, date: dayDetailDate, created_by: me })
+    refresh()
+  }
+  async function deleteEvent(id: string) {
+    await store.deleteEvent(id)
+    refresh()
+  }
   async function changePhoto(file: File) {
     if (!me) return
     await store.updatePhoto(me, file)
     refresh()
+  }
+  async function setShopItem(name: string, qty: number) {
+    if (!me) return
+    await store.setShoppingItem(weekStart, name, qty, me)
+    refresh()
+  }
+  async function addCustomItem(name: string, qty: number) {
+    if (!me) return
+    await store.addProduce(name)
+    await store.setShoppingItem(weekStart, name, qty, me)
+    refresh()
+  }
+  async function confirmShopping() {
+    if (!me) return
+    await store.confirmShoppingWeek(weekStart, me)
+    refresh()
+  }
+
+  // Entry points that may come from the day-detail sheet — close it first.
+  function openSwap(date: string) {
+    setDayDetailDate(null)
+    setSwapFromDate(date)
+  }
+  function openCover(date: string) {
+    setDayDetailDate(null)
+    setCoverDate(date)
   }
 
   if (error) {
@@ -83,7 +156,6 @@ export default function App() {
       </div>
     )
   }
-
   if (!state) {
     return (
       <div className="screen center">
@@ -91,19 +163,52 @@ export default function App() {
       </div>
     )
   }
-
   if (!me || !peopleById[me]) {
     return <UserPicker people={state.people} onPick={pickUser} />
   }
 
-  const pending = state.requests.filter((r) => r.status === 'pending')
-  const incoming = pending.filter((r) => r.to_person_id === me)
-  const outgoing = pending.filter((r) => r.from_person_id === me)
-  const outgoingDays = new Set(outgoing.map((r) => r.from_day))
+  const ctx: DayContext = {
+    me,
+    todayIso,
+    schedule: state.schedule,
+    overrideMap,
+    peopleById,
+    covers: state.covers,
+    requests: state.requests,
+  }
+
+  const pendingSwaps = state.requests.filter((r) => r.status === 'pending')
+  const incomingSwaps = pendingSwaps.filter((r) => r.to_person_id === me)
+  const myPendingSwaps = pendingSwaps.filter((r) => r.from_person_id === me)
+  const openCoversAll = state.covers.filter((c) => c.status === 'open')
+  const openCovers = openCoversAll.filter((c) => c.requester_id !== me)
+  const myOpenCovers = openCoversAll.filter((c) => c.requester_id === me)
+  const badge = incomingSwaps.length + openCovers.length
+
+  const inbox = (
+    <RequestsInbox
+      incomingSwaps={incomingSwaps}
+      openCovers={openCovers}
+      myPendingSwaps={myPendingSwaps}
+      myOpenCovers={myOpenCovers}
+      peopleById={peopleById}
+      onAccept={accept}
+      onDecline={decline}
+      onCover={coverFor}
+      onCancelCover={cancelCover}
+    />
+  )
 
   return (
     <div className="app">
       <header className="app-header">
+        <button
+          className="menu-btn"
+          aria-label="Menu"
+          onClick={() => setMenuOpen(true)}
+        >
+          ☰
+        </button>
         <div className="header-titles">
           <h1>Annie Home Help</h1>
           <p>Evening visit rota</p>
@@ -113,57 +218,118 @@ export default function App() {
           aria-label="Settings"
           onClick={() => setShowSettings(true)}
         >
-          <img
-            className="avatar small"
-            src={photoFor(peopleById[me])}
-            alt={peopleById[me].name}
-          />
-          {incoming.length > 0 && (
-            <span className="badge">{incoming.length}</span>
-          )}
+          <img className="avatar small" src={photoFor(peopleById[me])} alt={peopleById[me].name} />
+          {badge > 0 && <span className="badge">{badge}</span>}
         </button>
       </header>
 
       <main className="content">
-        <SwapRequestsInbox
-          incoming={incoming}
-          outgoing={outgoing}
-          peopleById={peopleById}
-          onAccept={accept}
-          onDecline={decline}
-        />
+        {view === 'week' && (
+          <>
+            {inbox}
+            <h2 className="section-title">This week</h2>
+            <DayList
+              dates={weekDatesISO(weekStart)}
+              ctx={ctx}
+              onRequestSwap={setSwapFromDate}
+              onRequestCover={setCoverDate}
+            />
+            <p className="footer-note">
+              You are <strong>{peopleById[me].name}</strong>. Tap ☰ for the outlook and
+              calendar, or your photo (top right) for settings.
+            </p>
+          </>
+        )}
 
-        <h2 className="section-title">This week</h2>
-        <div className="week">
-          {DAYS.map((d) => {
-            const carer = peopleById[state.schedule[d.key]]
-            return (
-              <DayCard
-                key={d.key}
-                dayKey={d.key}
-                dayLabel={d.label}
-                carer={carer}
-                isToday={d.key === TODAY}
-                isMine={carer.id === me}
-                hasOutgoing={outgoingDays.has(d.key)}
-                onRequestSwap={setSwapFromDay}
-              />
-            )
-          })}
-        </div>
-        <p className="footer-note">
-          You are <strong>{peopleById[me].name}</strong>. Tap your photo (top
-          right) to change it or switch user.
-        </p>
+        {view === 'outlook' && (
+          <>
+            {inbox}
+            <OutlookView
+              weekStart={weekStart}
+              weeks={OUTLOOK_WEEKS}
+              ctx={ctx}
+              onRequestSwap={setSwapFromDate}
+              onRequestCover={setCoverDate}
+            />
+          </>
+        )}
+
+        {view === 'calendar' && (
+          <CalendarView
+            todayIso={todayIso}
+            monthsWindow={MONTHS_WINDOW}
+            schedule={state.schedule}
+            overrideMap={overrideMap}
+            peopleById={peopleById}
+            events={state.events}
+            onDayTap={setDayDetailDate}
+          />
+        )}
+
+        {view === 'shopping' && (
+          <ShoppingListView
+            weekStart={weekStart}
+            produce={state.produce}
+            items={state.shoppingItems}
+            shoppingWeek={state.shoppingWeek}
+            peopleById={peopleById}
+            onSetItem={setShopItem}
+            onAddCustom={addCustomItem}
+            onConfirm={confirmShopping}
+          />
+        )}
       </main>
 
-      {swapFromDay && (
+      {menuOpen && (
+        <AppMenu
+          current={view}
+          onSelect={(v) => {
+            setView(v)
+            setMenuOpen(false)
+          }}
+          onClose={() => setMenuOpen(false)}
+        />
+      )}
+
+      {swapFromDate && (
         <SwapRequestModal
-          fromDay={swapFromDay}
+          fromDate={swapFromDate}
+          me={me}
+          todayIso={todayIso}
+          weekStart={weekStart}
+          weeks={OUTLOOK_WEEKS}
           schedule={state.schedule}
+          overrideMap={overrideMap}
           peopleById={peopleById}
-          onCancel={() => setSwapFromDay(null)}
+          onCancel={() => setSwapFromDate(null)}
           onConfirm={confirmSwap}
+        />
+      )}
+
+      {coverDate && (
+        <CoverRequestModal
+          date={coverDate}
+          onCancel={() => setCoverDate(null)}
+          onConfirm={confirmCover}
+        />
+      )}
+
+      {dayDetailDate && (
+        <DayDetailSheet
+          dateIso={dayDetailDate}
+          info={dayInfo(dayDetailDate, ctx)}
+          coverReq={
+            state.covers.find((c) => c.date === dayDetailDate && c.status === 'open') ?? null
+          }
+          events={state.events}
+          peopleById={peopleById}
+          me={me}
+          onRequestSwap={openSwap}
+          onRequestCover={openCover}
+          onAcceptCover={coverFor}
+          onAddEvent={addEvent}
+          onDeleteEvent={deleteEvent}
+          onClose={() => setDayDetailDate(null)}
         />
       )}
 

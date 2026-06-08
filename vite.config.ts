@@ -8,7 +8,11 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'push-sw.js'],
+      workbox: {
+        // Add our push/notificationclick handlers to the generated service worker.
+        importScripts: ['push-sw.js'],
+      },
       manifest: {
         name: 'Annie Home Help',
         short_name: 'Annie',
